@@ -157,6 +157,7 @@ e<>f bidirectional
 | **Shapes** | `r` `d` `c` `o` `p` `h` | rect, diamond, circle, oval, pill, hexagon |
 | **Edges** | `>` `~` `=` `--` `<>` | flow, dashed, thick, undirected, bidirectional |
 | **Labels** | `a>b "some text"` | on nodes and edges |
+| **Subtitles** | `a:r "Title" "more detail"` | smaller second line under a node label |
 | **Chains** | `a>b>c>d` | four nodes, three edges, one line |
 | **Groups** | `@name{a b c}` | visual containers, supports nesting |
 | **Classes** | `.cls{a b}` / `$.cls{fill:#f00}` | membership + style rules |
@@ -206,6 +207,7 @@ Everything below is auto-laid-out from plain `.g` text — click a caption to se
 Glypho focuses on the **flowchart** subset of what Mermaid offers — nodes, edges, subgraphs, and styling. It's not a replacement for Mermaid's sequence diagrams, ER diagrams, gantt charts, or other specialized diagram types.
 
 - Mermaid flowchart import/export covers: direction, nodes/shapes, edges/labels/chains, subgraphs, `style`, `classDef`, and `class`
+- Mermaid has one text per node, so a node subtitle is exported as an extra line of its label
 - Unsupported Mermaid constructs are surfaced as parse errors, not silently dropped
 - Other Mermaid diagram families (sequence, ER, gantt, C4, state) are out of scope
 

@@ -1,4 +1,5 @@
 import type { Graph, Node, Edge, Group, Style, Direction, Shape, EdgeOp } from './types.js';
+import { nodeDisplayText } from './node-text.js';
 
 function flattenGroups(groups: Group[]): Group[] {
   const result: Group[] = [];
@@ -38,7 +39,7 @@ function escapeLabel(label: string): string {
 }
 
 function nodeShape(node: Node, mermaidId: string): string {
-  const label = node.label ? escapeLabel(node.label) : node.id;
+  const label = node.label || node.subtitle ? escapeLabel(nodeDisplayText(node)) : node.id;
   const shape: Shape = node.shape ?? 'r';
 
   switch (shape) {
@@ -117,7 +118,7 @@ export function graphToMermaid(graph: Graph): string {
   // or are not referenced in any edge
   const declaredNodes = new Set<string>();
   for (const node of graph.nodes) {
-    const hasDecoration = node.shape || node.label || node.color;
+    const hasDecoration = node.shape || node.label || node.subtitle || node.color;
     const inEdge = edgeNodeIds.has(node.id);
     if (hasDecoration || !inEdge) {
       lines.push(`    ${nodeShape(node, nodeId(node.id))}`);

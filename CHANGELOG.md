@@ -4,6 +4,26 @@ All notable changes to the Glypho packages will be documented in this file.
 
 All packages (`@glypho/parser`, `@glypho/renderer`, `@glypho/cli`, `glypho`) are versioned in lockstep.
 
+## Unreleased
+
+### Added
+
+- **Node subtitles**: a second quoted string on a node statement is a subtitle, drawn under the label in smaller, lighter text with the label in bold. `main:r "Main Node Title" "Node subtitle or description"`. A second string after a label was a parse error before, so existing files are unaffected.
+
+### @glypho/parser
+
+- `Node.subtitle?: string` on the AST. `graphToGlypho` writes it back as a second quoted string.
+- `graphToMermaid`, `graphToDot` and `graphToJsonCanvas` write the subtitle as an extra line of the node's label, as those formats have one text per node.
+
+### @glypho/renderer
+
+- Nodes with a subtitle are sized for both blocks of text. Long subtitles wrap, and `\n` or triple quotes give manual line breaks.
+- `wrapLabel(label, maxWidth?)` takes an optional wrap width. The default is `MAX_LABEL_WIDTH`, as before.
+
+### @glypho/cli
+
+- PNG output draws bold text as bold where Arial is installed. This also applies to group labels, which the SVG has always marked bold. Checked on macOS only; without Arial the output is as before.
+
 ## 0.3.1 — Layout Regression Fixes
 
 Patch release for layout regressions in 0.3.0, found on the larger glypho.dev editor examples. Layouts change for graphs that mix pinned and auto-placed nodes, chains inside groups, and edges that ran past neighbouring nodes. No API or syntax changes.

@@ -16,6 +16,8 @@ export interface Node {
   id: string;
   shape?: Shape;
   label?: string;
+  /** Secondary text shown under the label, from a second quoted string in the node statement */
+  subtitle?: string;
   color?: string;
   classes?: string[];
   line?: number;

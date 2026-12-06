@@ -50,6 +50,7 @@ Monorepo uses npm workspaces.
 - `GlyphoGraphProps`: `{ graph, width?, height?, padding?, className?, style?, onNodeClick?, onEdgeClick? }`
 - `computeLayout(graph): LayoutResult` — dagre-based auto-layout
 - Types: `LayoutNode`, `LayoutEdge`, `LayoutGroup`, `LayoutResult`, `Point`, `EdgeLabelBox`, `NodeStyle`
+- Node text (label lines, then subtitle lines) is laid out once by `layoutNodeText` in `layout/sizing.ts`; sizing and both node renderers must read it so text fits the measured box
 - Utilities: `measureNode`, `measureText`, `measureLine`, `measureEdgeLabel`, `wrapLabel`, `LINE_HEIGHT`, `MAX_LABEL_WIDTH`, `resolveNodeStyle`, `resolveEdgeColor`
 - The root entry re-exports everything in `/svg` (including `render`/`renderSvg`); `typesVersions` maps `/svg` types for `moduleResolution: node10`
 
@@ -73,6 +74,7 @@ Monorepo uses npm workspaces.
 - **Directions**: `>LR`, `>TB`, `>RL`, `>BT`
 - **Shapes**: `r` rect, `d` diamond, `c` circle, `o` oval, `p` pill, `h` hexagon
 - **Edges**: `>` flow, `~` dashed, `=` thick, `--` undirected, `<>` bidirectional
+- **Subtitles**: `a:r "Title" "detail"` — second quoted string on a node, drawn smaller under a bold label (`Node.subtitle`)
 - **Groups**: `@name{node1 node2}` (supports nesting: `@outer{@inner{a b} c}`)
 - **Classes**: `.cls{a b}` membership, `$.cls{fill:#f00}` class styles
 - **Positions**: `node@x,y^wxh`

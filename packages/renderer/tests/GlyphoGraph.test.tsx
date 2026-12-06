@@ -145,4 +145,23 @@ describe('GlyphoGraph', () => {
     expect(texts).toContain('one');
     expect(texts).toContain('two');
   });
+
+  it('renders a node subtitle under a bold label', () => {
+    const graph = makeGraph({
+      nodes: [{ id: 'a', label: 'Title', subtitle: 'Sub' }, { id: 'b', label: 'Plain' }],
+    });
+    const { container } = render(<GlyphoGraph graph={graph} />);
+    const [title, subtitle] = Array.from(container.querySelectorAll('[data-node-id="a"] text'));
+    expect(title.textContent).toBe('Title');
+    expect(title.getAttribute('font-weight')).toBe('bold');
+    expect(title.getAttribute('fill-opacity')).toBeNull();
+    expect(subtitle.textContent).toBe('Sub');
+    expect(subtitle.getAttribute('font-size')).toBe('12');
+    expect(subtitle.getAttribute('fill-opacity')).toBe('0.7');
+    expect(Number(subtitle.getAttribute('y'))).toBeGreaterThan(Number(title.getAttribute('y')));
+
+    const plain = container.querySelector('[data-node-id="b"] text')!;
+    expect(plain.getAttribute('font-weight')).toBeNull();
+    expect(plain.getAttribute('fill-opacity')).toBeNull();
+  });
 });

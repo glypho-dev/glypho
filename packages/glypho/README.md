@@ -71,6 +71,7 @@ The parser is built for the write → check → render loop: common authoring mi
 |-------|-----|
 | `>LR` | Layout direction (`LR`, `TB`, `RL`, `BT`) |
 | `a:r "User Login" #08f` | Node: id `a`, rectangle, label, color |
+| `a:r "User Login" "SSO or password"` | Node with a subtitle under its label |
 | `a>b "yes"` | Arrow with a label |
 | `a>b>c>d` | Chain of arrows |
 | `a~b` &nbsp;`a=b` &nbsp;`a--b` &nbsp;`a<>b` | Dashed, thick, undirected, bidirectional |

@@ -88,19 +88,19 @@ export function measureLine(line: string): number {
  * unbroken runs like CJK or long tokens). The layout sizing and the SVG/React
  * node renderers must both use this so text stays inside its node.
  */
-export function wrapLabel(label: string): string[] {
+export function wrapLabel(label: string, maxWidth: number = MAX_LABEL_WIDTH): string[] {
   const out: string[] = [];
   for (const manual of label.split('\n')) {
-    if (measureLine(manual) <= MAX_LABEL_WIDTH) {
+    if (measureLine(manual) <= maxWidth) {
       out.push(manual);
     } else {
-      out.push(...wrapLine(manual));
+      out.push(...wrapLine(manual, maxWidth));
     }
   }
   return out;
 }
 
-function wrapLine(line: string): string[] {
+function wrapLine(line: string, maxWidth: number): string[] {
   const lines: string[] = [];
   let current = '';
 
@@ -113,18 +113,18 @@ function wrapLine(line: string): string[] {
 
   for (const word of line.split(' ')) {
     const candidate = current ? current + ' ' + word : word;
-    if (measureLine(candidate) <= MAX_LABEL_WIDTH) {
+    if (measureLine(candidate) <= maxWidth) {
       current = candidate;
       continue;
     }
     flush();
-    if (measureLine(word) <= MAX_LABEL_WIDTH) {
+    if (measureLine(word) <= maxWidth) {
       current = word;
       continue;
     }
     // Single run wider than the limit (e.g. CJK, long identifier) — break by glyph
     for (const ch of word) {
-      if (current && measureLine(current + ch) > MAX_LABEL_WIDTH) flush();
+      if (current && measureLine(current + ch) > maxWidth) flush();
       current += ch;
     }
   }
@@ -140,11 +140,64 @@ export function measureText(text: string): { width: number; height: number } {
   };
 }
 
+/** Node label text renders at 14px; the glyph estimates above are calibrated for it */
+export const NODE_FONT_SIZE = 14;
+/** A subtitle is set smaller than the label it sits under */
+export const SUBTITLE_FONT_SIZE = 12;
+export const SUBTITLE_LINE_HEIGHT = 16;
+/** Subtitles share the label's text colour, lightened so they recede on any fill */
+export const SUBTITLE_OPACITY = 0.7;
+/** Space between the last label line and the first subtitle line */
+const SUBTITLE_GAP = 2;
+/** A label above a subtitle is set bold, which runs wider than the regular estimate */
+const BOLD_WIDTH_FACTOR = 1.08;
+
+export interface NodeTextLine {
+  text: string;
+  /** Vertical centre of the line, relative to the centre of the node */
+  offsetY: number;
+  fontSize: number;
+  bold: boolean;
+  subtitle: boolean;
+}
+
+/**
+ * Lay out a node's text block: the label lines, then the subtitle lines if
+ * the node has one. The sizing and the SVG/React node renderers all read this
+ * one function, so the text always fits the box that was measured for it.
+ */
+export function layoutNodeText(node: Node): { lines: NodeTextLine[]; width: number; height: number } {
+  const hasSubtitle = !!node.subtitle;
+  const titleScale = hasSubtitle ? BOLD_WIDTH_FACTOR : 1;
+  const subtitleScale = SUBTITLE_FONT_SIZE / NODE_FONT_SIZE;
+
+  const titleLines = wrapLabel(node.label ?? node.id, MAX_LABEL_WIDTH / titleScale);
+  const subtitleLines = hasSubtitle ? wrapLabel(node.subtitle!, MAX_LABEL_WIDTH / subtitleScale) : [];
+
+  const height = titleLines.length * LINE_HEIGHT
+    + (hasSubtitle ? SUBTITLE_GAP + subtitleLines.length * SUBTITLE_LINE_HEIGHT : 0);
+  const width = Math.max(
+    ...titleLines.map(line => measureLine(line) * titleScale),
+    ...subtitleLines.map(line => measureLine(line) * subtitleScale),
+  );
+
+  const lines: NodeTextLine[] = [];
+  let top = -height / 2;
+  for (const text of titleLines) {
+    lines.push({ text, offsetY: top + LINE_HEIGHT / 2, fontSize: NODE_FONT_SIZE, bold: hasSubtitle, subtitle: false });
+    top += LINE_HEIGHT;
+  }
+  top += SUBTITLE_GAP;
+  for (const text of subtitleLines) {
+    lines.push({ text, offsetY: top + SUBTITLE_LINE_HEIGHT / 2, fontSize: SUBTITLE_FONT_SIZE, bold: false, subtitle: true });
+    top += SUBTITLE_LINE_HEIGHT;
+  }
+
+  return { lines, width, height };
+}
+
 export function measureNode(node: Node): { width: number; height: number } {
-  const label = node.label ?? node.id;
-  const lines = wrapLabel(label);
-  const textWidth = Math.max(...lines.map(measureLine));
-  const textHeight = lines.length * LINE_HEIGHT;
+  const { width: textWidth, height: textHeight } = layoutNodeText(node);
 
   const shape: Shape = node.shape ?? 'r';
   const wMul = SHAPE_WIDTH_MULTIPLIER[shape];
@@ -163,7 +216,7 @@ export function measureNode(node: Node): { width: number; height: number } {
   return { width: Math.ceil(width), height: Math.ceil(height) };
 }
 
-/** Edge labels render at 13px; glyph estimates above are calibrated for 14px */
+/** Edge labels render at 13px; glyph estimates above are calibrated for NODE_FONT_SIZE */
 export const EDGE_LABEL_FONT_SIZE = 13;
 export const EDGE_LABEL_LINE_HEIGHT = 16;
 const EDGE_LABEL_PADDING_X = 8;

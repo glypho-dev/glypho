@@ -1,4 +1,5 @@
 import type { Graph } from './types.js';
+import { nodeDisplayText } from './node-text.js';
 
 interface CanvasNode {
   id: string;
@@ -52,7 +53,7 @@ export function graphToJsonCanvas(graph: Graph): string {
     const canvasNode: CanvasNode = {
       id: node.id,
       type: 'text',
-      text: node.label ?? node.id,
+      text: nodeDisplayText(node),
       x,
       y,
       width,
