@@ -4,7 +4,9 @@ All notable changes to the Glypho packages will be documented in this file.
 
 All packages (`@glypho/parser`, `@glypho/renderer`, `@glypho/cli`, `glypho`) are versioned in lockstep.
 
-## Unreleased
+## 0.4.0 — Node Subtitles
+
+Minor release that adds one piece of syntax. Existing `.g` files parse and render as before.
 
 ### Added
 
