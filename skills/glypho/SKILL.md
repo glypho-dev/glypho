@@ -26,13 +26,14 @@ Sets auto-layout flow. Declare it at most once — a duplicate direction is a pa
 
 ### Nodes
 
-**Syntax:** `id[:shape] [label] [#color]`
+**Syntax:** `id[:shape] [label ["subtitle"]] [#color]`
 
 ```
 a                        // bare ID — ID becomes the label
 b:r                      // with shape
 c:r "Start"              // with label
 d:r "Start" #0af         // with color
+e:r "Start" "entry point" // with a subtitle under the label
 ```
 
 Each node ID is defined once per file; a second definition of the same ID is a parse error.
@@ -62,6 +63,12 @@ Each node ID is defined once per file; a second definition of the same ID is a p
   ```
 - Escape sequences (`\n` `\t` `\\` `\"`) work only inside regular quotes; triple-quoted content is taken literally (a `\n` there renders as backslash-n)
 - Bare numbers are valid: `a:r 42`
+
+**Subtitles:** a second string after a node's label is drawn under it, smaller and lighter, with the label in bold: `a:r "Deploy" "runs on every merge"`.
+- Always quote the subtitle, even one word: `db:c Postgres "primary"`
+- It goes before the color: `db:c Postgres "primary" #08f`
+- Nodes only, one per node. Use it for a short description, and keep the label itself short
+- Prefer it to a multiline label when the second line is detail, not part of the name
 
 **Colors** are hex only (`#f00` or `#ff0000`). Named colors like `red` are not supported.
 

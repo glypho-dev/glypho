@@ -134,11 +134,13 @@ quoted:r "Multi Word"
 multiline:r """Triple
 Quotes"""
 escaped:r "Line1\nLine2"
+subtitled:r "Label" "second string = subtitle"
 
 sel_shape--bare
 sel_shape--quoted
 sel_shape--multiline
 sel_shape--escaped
+sel_shape--subtitled
 
 // ══════════════════════════════════════════════════
 // NODE COLORS — hex only, 3 or 6 digit
@@ -165,7 +167,7 @@ coledge>colnode "also on edges" #f90
 @ops "5 Edge Operators" {flow_demo dash_demo thick_demo undir_demo bidir_demo}
 @layout "Layout" {pos possize}
 @styling "Styling" {sel_shape sel_class sel_id}
-@labels "Label Styles" {bare quoted multiline escaped}
+@labels "Label Styles" {bare quoted multiline escaped subtitled}
 @colors "Colors" {col3 col6 colnode coledge}
 
 // ══════════════════════════════════════════════════

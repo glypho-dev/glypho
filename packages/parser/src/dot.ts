@@ -1,4 +1,5 @@
 import type { Graph, Group, Shape } from './types.js';
+import { nodeDisplayText } from './node-text.js';
 
 function flattenGroups(groups: Group[]): Group[] {
   const result: Group[] = [];
@@ -100,10 +101,9 @@ function escapeLabel(s: string): string {
   return s.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/\n/g, '\\n');
 }
 
-function formatNode(node: { id: string; shape?: Shape; label?: string; color?: string }): string {
+function formatNode(node: { id: string; shape?: Shape; label?: string; subtitle?: string; color?: string }): string {
   const attrs: string[] = [];
-  const label = node.label ?? node.id;
-  attrs.push(`label="${escapeLabel(label)}"`);
+  attrs.push(`label="${escapeLabel(nodeDisplayText(node))}"`);
 
   if (node.shape) {
     const mapped = SHAPE_MAP[node.shape];

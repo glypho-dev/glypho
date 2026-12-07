@@ -141,12 +141,18 @@ export class Parser {
    * trailing comment). Anything else would previously spill into the next
    * statement and silently create spurious nodes.
    */
-  private expectStatementEnd(label?: string): void {
+  private expectStatementEnd(label?: string, hasSubtitle = false): void {
     if (this.isEndOfStatement() || this.check(TokenType.SLASH_SLASH)) return;
     const tok = this.current();
-    if (label !== undefined && (tok.type === TokenType.ID || tok.type === TokenType.INTEGER)) {
+    const isWord = tok.type === TokenType.ID || tok.type === TokenType.INTEGER;
+    if (label !== undefined && !hasSubtitle && isWord) {
       this.addError(
         `Unexpected '${tok.value}' after label '${label}' — multi-word labels must be quoted: "${label} ${tok.value}"`,
+        tok,
+      );
+    } else if (hasSubtitle && isWord) {
+      this.addError(
+        `Unexpected '${tok.value}' after subtitle — a node takes one label and one quoted subtitle`,
         tok,
       );
     } else {
@@ -253,7 +259,7 @@ export class Parser {
       return;
     }
 
-    // Node definition: id [:shape] [label] [#color]
+    // Node definition: id [:shape] [label [subtitle]] [#color]
     this.parseNodeDef(idTok);
   }
 
@@ -289,6 +295,11 @@ export class Parser {
     const label = this.tryParseLabel();
     if (label !== undefined) node.label = label;
 
+    // Optional subtitle: a second string after the label. It must be quoted,
+    // so a bare second word still reports the multi-word label error below.
+    const subtitle = label !== undefined ? this.tryParseSubtitle() : undefined;
+    if (subtitle) node.subtitle = subtitle;
+
     // Optional color
     const color = this.tryParseColor();
     if (color !== undefined) node.color = color;
@@ -296,7 +307,7 @@ export class Parser {
     // A bare-word label followed by more tokens is the most common authoring
     // mistake (`login:r User Login`) — reject it with a hint instead of
     // spilling into a spurious statement
-    this.expectStatementEnd(label);
+    this.expectStatementEnd(label, subtitle !== undefined);
   }
 
   // ── Edge / Chain ─────────────────────────────────────────────────────
@@ -563,6 +574,17 @@ export class Parser {
       return tok.value;
     }
 
+    return undefined;
+  }
+
+  /** A subtitle is always a quoted or triple-quoted string */
+  private tryParseSubtitle(): string | undefined {
+    if (this.isEndOfStatement()) return undefined;
+    const tok = this.current();
+    if (tok.type === TokenType.QUOTED_STRING || tok.type === TokenType.MULTILINE_STRING) {
+      this.advance();
+      return tok.value;
+    }
     return undefined;
   }
 

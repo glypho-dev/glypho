@@ -31,9 +31,9 @@ blank           = { whitespace } ;
 direction       = ">" , ( "LR" | "TB" | "RL" | "BT" ) ;
 
 (* -----------------------------------------------------------------------------
-   Nodes - Define graph vertices with optional shape, label, and color
+   Nodes - Define graph vertices with optional shape, label, subtitle, and color
    ----------------------------------------------------------------------------- *)
-node            = id , [ ":" , shape ] , [ label ] , [ color ] ;
+node            = id , [ ":" , shape ] , [ label , [ subtitle ] ] , [ color ] ;
 
 (* -----------------------------------------------------------------------------
    Edges - Define connections between nodes
@@ -88,6 +88,9 @@ id_char         = letter | digit | "_" ;
 shape           = "r" | "d" | "c" | "o" | "p" | "h" ;
 edge_op         = ">" | "~" | "=" | "--" | "<>" ;
 label           = word | quoted_string | multiline_string ;
+(* Secondary text shown under a node's label. Always quoted: a bare second
+   word is an error, with a hint to quote the multi-word label. *)
+subtitle        = quoted_string | multiline_string ;
 color           = "#" , hex_color ;
 
 (* -----------------------------------------------------------------------------

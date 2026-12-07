@@ -116,7 +116,7 @@ Sets the layout direction for auto-layout engines.
 
 Nodes define the vertices in your graph.
 
-**Syntax:** `id[:shape] [label] [#color]`
+**Syntax:** `id[:shape] [label ["subtitle"]] [#color]`
 
 ```g
 // Just an ID (ID becomes display label)
@@ -138,6 +138,9 @@ auth:r "User Login" #0af
 desc:r """First line
 Second line
 Third line"""
+
+// Label with a subtitle under it
+deploy:r "Deploy" "runs on every merge to main"
 ```
 
 #### Shapes
@@ -167,6 +170,22 @@ Third line"""
 - **Numeric labels**: Valid without quotes (`42`)
 - **Special characters**: Use quotes (`"Error: 404"`)
 - **Multiline**: Use triple quotes with real line breaks, or `\n` escapes inside regular quotes
+
+#### Subtitles
+
+A second string after the label is the node's subtitle: secondary text drawn under the label, smaller and lighter, with the label set bold above it.
+
+```g
+main:r "Main Node Title" "Node subtitle or description"
+db:c Postgres "primary" #08f
+```
+
+- A subtitle is **always quoted** (regular or triple quotes), even when it is one word. A bare second word is still the multi-word label error
+- It needs a label before it: the first string is always the label. To put a subtitle under a node that shows its ID, repeat the ID as the label (`db:c db "primary"`)
+- It comes before the color, and a node takes at most one
+- `\n` and triple quotes give a multiline subtitle, and long subtitles wrap like labels
+- Only nodes have subtitles; edges and groups do not
+- Mermaid, DOT and JSON Canvas have one text per node, so export writes the subtitle as an extra line of the label. Importing that back gives a multiline label, not a subtitle
 
 #### Colors
 
@@ -430,7 +449,7 @@ statement       = direction | node | edge | edge_chain | group | class_assignmen
                 | position | style_block ;
 
 direction       = ">" , ( "LR" | "TB" | "RL" | "BT" ) ;
-node            = id , [ ":" , shape ] , [ label ] , [ color ] ;
+node            = id , [ ":" , shape ] , [ label , [ subtitle ] ] , [ color ] ;
 edge            = id , edge_op , id , [ label ] , [ color ] ;
 edge_chain      = id , edge_op , id , { edge_op , id } ;
 group           = "@" , id , [ label ] , "{" , { group_member } , "}" ;
@@ -447,6 +466,7 @@ id              = letter , { id_char | "-" , id_char } ;
 shape           = "r" | "d" | "c" | "o" | "p" | "h" ;
 edge_op         = ">" | "~" | "=" | "--" | "<>" ;
 label           = word | quoted_string | multiline_string ;
+subtitle        = quoted_string | multiline_string ;
 word            = id | integer ;
 ```
 
@@ -470,6 +490,7 @@ interface Node {
   id: string;
   shape?: 'r' | 'd' | 'c' | 'o' | 'p' | 'h';
   label?: string;
+  subtitle?: string;   // secondary text under the label
   color?: string;
   classes?: string[];
   line?: number;       // source line of the first statement that mentions the node
@@ -520,6 +541,8 @@ The following grammar edge cases have explicit resolutions:
 |------|------------|
 | IDs starting with numbers | **Invalid** - IDs must start with a letter |
 | Bare number as label | **Valid** - `node:r 42` is allowed |
+| Second string on a node | **Subtitle** - `a:r "Title" "Sub"`; a third string, or a second string on an edge or group, is a parse error |
+| Bare word after a label | **Invalid** - `a:r User Login` is the multi-word label error, never a subtitle |
 | Chain label semantics | **Not allowed** - chains cannot have labels |
 | Named colors (e.g., `red`) | **Not supported** - hex only |
 | Nested groups | **Supported** - `@outer{@inner{a b} c}` |

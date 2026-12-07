@@ -40,6 +40,8 @@ function autoScale(svg: string): number {
   return Math.min(MAX_SCALE, Math.max(MIN_SCALE, Math.ceil(needed)));
 }
 
+const PNG_DEFAULT_FONT_FAMILY = 'Arial';
+
 const PROBE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>';
 
 /**
@@ -72,8 +74,15 @@ export function renderPng(svg: string, options: RenderPngOptions = {}): Buffer {
     // per-glyph for scripts it doesn't cover (e.g. CJK). Known limitation:
     // emoji render as tofu — resvg has no color-font (sbix/COLR) support, and
     // a single emoji currently breaks the whole text run in resvg 2.6.
+    //
+    // resvg only picks a bold face for a family it finds by name: through the
+    // generic sans-serif fallback, font-weight="bold" (group labels, node
+    // labels above a subtitle) renders regular. Naming a default family that
+    // ships a bold face fixes that. Where it isn't installed, resvg falls
+    // back exactly as it did without the option.
     font: {
       loadSystemFonts: true,
+      defaultFontFamily: PNG_DEFAULT_FONT_FAMILY,
     },
   });
   const rendered = resvg.render();

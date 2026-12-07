@@ -67,6 +67,7 @@ interface Graph {
 interface Node {
   id: string
   label?: string
+  subtitle?: string            // secondary text under the label
   shape?: Shape                // 'r' | 'd' | 'c' | 'o' | 'p' | 'h'
   color?: string
   classes?: string[]
@@ -88,6 +89,7 @@ interface Edge {
 ```
 >LR                           // direction: LR, TB, RL, BT
 node:c "Label" #f90           // shape + label + color
+node:r "Label" "subtitle"     // label with secondary text under it
 a > b "label"                 // edge with label
 a ~ b                         // dashed edge
 a = b                         // thick edge

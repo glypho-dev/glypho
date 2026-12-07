@@ -33,6 +33,12 @@ function quoteLabel(raw: string): string {
   return needsQuotes(s) ? escapeQuoted(s) : s;
 }
 
+/** A subtitle is only recognised as a quoted string, so it is never left bare */
+function quoteSubtitle(raw: string): string {
+  const quoted = quoteLabel(raw);
+  return quoted.startsWith('"') ? quoted : '"' + quoted + '"';
+}
+
 const HEX_COLOR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 
 /** Style values stay bare when they re-lex as one value token */
@@ -83,12 +89,17 @@ export function graphToGlypho(graph: Graph): string {
   for (const node of graph.nodes) {
     let line = node.id;
     const hasShape = node.shape != null;
-    const hasLabel = node.label != null && node.label !== node.id;
+    const hasSubtitle = !!node.subtitle;
+    // A subtitle is the second string of the statement, so it needs the label written out
+    const hasLabel = hasSubtitle || (node.label != null && node.label !== node.id);
 
     if (hasShape || hasLabel) {
       line += ':' + (node.shape ?? 'r');
       if (hasLabel) {
-        line += ' ' + quoteLabel(node.label!);
+        line += ' ' + quoteLabel(node.label ?? node.id);
+      }
+      if (hasSubtitle) {
+        line += ' ' + quoteSubtitle(node.subtitle!);
       }
     }
     // Only hex colors are valid .g syntax; anything else would re-parse as a label
