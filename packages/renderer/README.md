@@ -119,7 +119,9 @@ Everything from `@glypho/renderer/svg`, plus:
 |--------|-------------|
 | `<GlyphoGraph>` | React component with optional `onNodeClick`/`onEdgeClick` props |
 
-Both entry points also export the sizing helpers `measureNode`, `measureText`, `measureLine`, `wrapLabel`, `LINE_HEIGHT` and `MAX_LABEL_WIDTH`, and the style helpers `resolveNodeStyle` and `resolveEdgeColor`. TypeScript projects on `"moduleResolution": "node10"` resolve `@glypho/renderer/svg` types through `typesVersions`.
+A node with a `subtitle` (`a:r "Title" "more detail"`) is drawn with the label in bold and the subtitle under it in smaller, lighter text; the node is sized for both.
+
+Both entry points also export the sizing helpers `measureNode`, `measureText`, `measureLine`, `wrapLabel` (with an optional wrap width), `LINE_HEIGHT` and `MAX_LABEL_WIDTH`, and the style helpers `resolveNodeStyle` and `resolveEdgeColor`. TypeScript projects on `"moduleResolution": "node10"` resolve `@glypho/renderer/svg` types through `typesVersions`.
 
 ### Options
 

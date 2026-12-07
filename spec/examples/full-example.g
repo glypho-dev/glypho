@@ -18,8 +18,8 @@ Required?"""
 start:c Start #0f0
 end:c End #f00
 
-// Oval (states)
-pending:o "Pending Review"
+// Oval (states), with a subtitle under the label
+pending:o "Pending Review" "manual check"
 
 // Pill (tags/buttons)
 submit:p Submit #0af
